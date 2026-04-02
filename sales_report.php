@@ -4,7 +4,7 @@ include "db.php";
 
 // 1. Protection
 if(!isset($_SESSION['username'])){
-    header("Location: login.php");
+    header("Location: login.php"); // Redirect them back if they aren't admin
     exit();
 }
 
@@ -107,6 +107,7 @@ $avg_ticket = ($total_volume > 0) ? ($total_revenue / $total_volume) : 0;
                         <thead class="table-light">
                             <tr>
                                 <th>Date & Time</th>
+                                <th>Customer</th>
                                 <th>Invoice ID</th>
                                 <th>Medicine</th>
                                 <th>Qty</th>
@@ -120,6 +121,7 @@ $avg_ticket = ($total_volume > 0) ? ($total_revenue / $total_volume) : 0;
                                 <tr>
                                     <td><?php echo date('M d, Y | h:i A', strtotime($sale['sale_date'])); ?></td>
                                     <td><span class="badge bg-light text-dark border">#INV-<?php echo $sale['id']; ?></span></td>
+                                    <td><?php echo htmlspecialchars($sale['customer_name']); ?></td>
                                     <td class="fw-bold"><?php echo htmlspecialchars($sale['medicine_name']); ?></td>
                                     <td><?php echo $sale['quantity']; ?></td>
                                     <td>₹<?php echo number_format($sale['price'], 2); ?></td>

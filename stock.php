@@ -75,16 +75,23 @@ $result = mysqli_query($conn, $query);
                             <?php 
                             if(mysqli_num_rows($result) > 0):
                                 while($row = mysqli_fetch_assoc($result)): 
-                                    // Logic for Status Badges
                                     $stock = $row['stock'];
-                                    if($stock <= 0) {
+                                    $expiry = $row['expiry_date'];
+                                    $today = date('Y-m-d');
+
+                                    if($expiry < $today) {
+                                        // Priority 1: If expired, show Expired regardless of stock
+                                        $status = '<span class="badge bg-secondary">Expired</span>';
+                                    } elseif($stock <= 0) {
+                                        // Priority 2: Out of stock
                                         $status = '<span class="badge bg-danger">Out of Stock</span>';
                                     } elseif($stock < 10) {
+                                        // Priority 3: Low stock (only shows if NOT expired)
                                         $status = '<span class="badge bg-warning text-dark">Low Stock</span>';
                                     } else {
                                         $status = '<span class="badge bg-success">In Stock</span>';
                                     }
-                            ?>
+                                ?>
                             <tr>
                                 <td><small class="text-muted"><?php echo htmlspecialchars($row['batch']); ?></small></td>
                                 <td><strong><?php echo htmlspecialchars($row['product_name']); ?></strong></td>

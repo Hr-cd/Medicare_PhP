@@ -16,6 +16,7 @@ if(isset($_POST['sell'])){
 
     $medicine_id = $_POST['medicine_id'];
     $quantity = (int)$_POST['quantity'];
+    $customer_name = mysqli_real_escape_string($conn, $_POST['customer_name']);
 
     // Fetch medicine
     $stmt = $conn->prepare("SELECT product_name, price, stock FROM medicines WHERE id = ?");
@@ -34,8 +35,8 @@ if(isset($_POST['sell'])){
         if($stock >= $quantity){
 
             // Insert sale
-            $sale_stmt = $conn->prepare("INSERT INTO sales (medicine_id, medicine_name, quantity, price, total, sale_date) VALUES (?, ?, ?, ?, ?, NOW())");
-            $sale_stmt->bind_param("isidd", $medicine_id, $name, $quantity, $price, $total);
+            $sale_stmt = $conn->prepare("INSERT INTO sales (customer_name, medicine_id, medicine_name, quantity, price, total, sale_date) VALUES (?, ?, ?, ?, ?, ?, NOW())");
+            $sale_stmt->bind_param("sisidd", $customer_name, $medicine_id, $name, $quantity, $price, $total);
             $sale_stmt->execute();
 
             // Update stock
@@ -58,7 +59,7 @@ if(isset($_POST['sell'])){
 }
 
 // 3. Fetch all medicines for the dropdown
-$med_list = mysqli_query($conn, "SELECT id, product_name, price, stock FROM medicines WHERE stock > 0");
+$med_list = mysqli_query($conn, "SELECT id, product_name, price, stock FROM medicines WHERE stock > 0 AND expiry_date >= CURDATE()");
 ?>
 
 <!DOCTYPE html>
@@ -91,6 +92,10 @@ $med_list = mysqli_query($conn, "SELECT id, product_name, price, stock FROM medi
                         <form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="POST">
                             <div class="row g-3">
                                 <div class="col-md-7">
+                                    <div class="col-md-12 mb-2">
+                                        <label class="form-label small fw-bold">Customer Name</label>
+                                        <input type="text" name="customer_name" class="form-control" placeholder="Enter customer name" required>
+                                    </div>
                                     <label class="form-label small fw-bold">Select Medicine</label>
                                     <select name="medicine_id" class="form-select py-2" required>
                                         <option value="">Choose a medicine...</option>
@@ -124,6 +129,7 @@ $med_list = mysqli_query($conn, "SELECT id, product_name, price, stock FROM medi
                             <table class="table align-middle">
                                 <thead class="table-light">
                                     <tr>
+                                        <th>Customer</th>
                                         <th>Medicine</th>
                                         <th>Price</th>
                                         <th>Qty</th>
@@ -137,8 +143,9 @@ $med_list = mysqli_query($conn, "SELECT id, product_name, price, stock FROM medi
                                     while($s = mysqli_fetch_assoc($recent)):
                                     ?>
                                     <tr>
+                                        <td><i class="bi bi-person me-1"></i> <?php echo htmlspecialchars($s['customer_name']); ?></td>
                                         <td><strong><?php echo htmlspecialchars($s['medicine_name']); ?></strong></td>
-                                        <td>₹<?php echo number_format($s['price'], 2); ?></td>
+                                        <td>₹<?php echo number_format($s['price'], 2); ?></td>  
                                         <td><?php echo $s['quantity']; ?></td>
                                         <td class="fw-bold">₹<?php echo number_format($s['total'], 2); ?></td>
                                         <td class="small text-muted"><?php echo date('H:i A', strtotime($s['sale_date'])); ?></td>

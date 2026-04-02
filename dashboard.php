@@ -15,7 +15,7 @@ $total_medicines_result = mysqli_query($conn, $total_medicines_query);
 $total_medicines = mysqli_fetch_assoc($total_medicines_result)['total'];
 
 // Low Stock Alert
-$low_stock_query = "SELECT COUNT(*) as total FROM medicines WHERE stock < 10";
+$low_stock_query = "SELECT COUNT(*) as total FROM medicines WHERE stock < 10 AND expiry_date >= CURDATE()";
 $low_stock_result = mysqli_query($conn, $low_stock_query);
 $low_stock = mysqli_fetch_assoc($low_stock_result)['total'];
 
@@ -151,6 +151,9 @@ $today_sales = $sales_row['today_total'] ?? 0;
                                 <tr>
                                     <th>Invoice ID</th>
                                     <th>Customer</th>
+                                    <th>Medicine</th>
+                                    <th>Qty</th>
+                                    <th>Unit Price</th>
                                     <th>Amount</th>
                                     <th>Status</th>
                                     <th>Date</th>
@@ -167,7 +170,10 @@ $today_sales = $sales_row['today_total'] ?? 0;
                                 ?>
                                 <tr>
                                     <td>#INV-<?php echo $sale['id']; ?></td>
+                                    <td><?php echo htmlspecialchars($sale['customer_name']); ?></td>
                                     <td><?php echo htmlspecialchars($sale['medicine_name']); ?></td>
+                                    <td><?php echo $sale['quantity']; ?></td>
+                                    <td>₹<?php echo number_format($sale['price'],2); ?></td>
                                     <td>₹<?php echo number_format($sale['total'],2); ?></td>
                                     <td><span class="badge bg-success-subtle text-success">Paid</span></td>
                                     <td><?php echo date('M d, Y h:i A', strtotime($sale['sale_date'])); ?></td>
